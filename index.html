@@ -446,7 +446,7 @@ details.acc summary{cursor:pointer;padding:11px 0;font-weight:600}
 <nav class="side" id="side">
   <button class="btn sm navclose" id="navClose" aria-label="Κλείσιμο μενού">✕ Κλείσιμο</button>
   <a class="brandlink" href="#home" aria-label="Αρχική"><svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Λογότυπο Πρωτόκολλα Εξωσωματικής"><rect width="64" height="64" rx="15" fill="#7a2e5c"/><circle cx="32" cy="32" r="22.5" fill="none" stroke="#f4c9df" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0.1 5.2" opacity=".9"/><path d="M32 9.5 A22.5 22.5 0 0 1 54.5 32" fill="none" stroke="#7fd3d9" stroke-width="2.6" stroke-linecap="round"/><circle cx="32" cy="32" r="16" fill="none" stroke="#ffffff" stroke-width="3.4"/><circle cx="31" cy="33" r="10.2" fill="#f4c9df"/><circle cx="28.4" cy="30.6" r="3.1" fill="#7a2e5c" opacity=".5"/><circle cx="40.4" cy="23.6" r="1.9" fill="#7fd3d9"/></svg><span><span class="brand">Πρωτόκολλα</span><span class="brand-kicker">ΕΞΩΣΩΜΑΤΙΚΗΣ</span></span></a>
-  <div class="brand-sub">Εκπαιδευτικός οδηγός και φάκελοι ασθενών για γυναικολόγους</div>
+  <div class="brand-sub">Εκπαιδευτικός οδηγός πρωτοκόλλων για γυναικολόγους</div>
   <div class="langsw"><a href="en/" hreflang="en" lang="en">🌐 English</a></div>
   <div id="navlinks"></div>
   <div id="acct"></div>
@@ -455,11 +455,8 @@ details.acc summary{cursor:pointer;padding:11px 0;font-weight:600}
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="dialog-bg" id="dlg"><div class="dialog" role="dialog" aria-modal="true" id="dlgBox"></div></div>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const APP="protocols";
 /* ================= ΒΙΒΛΙΟΓΡΑΦΙΑ (APA 7) ================= */
 const REFS = {
  eshre19:{cite:"The ESHRE Guideline Group on Ovarian Stimulation et al., 2020",
@@ -2078,6 +2075,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   gcSync(true);});
 let GC_LAST=0;
 setInterval(()=>{if(gcOn()&&gcValid()&&!GC_BUSY&&Date.now()-GC_LAST>5*60000&&(location.hash||"").slice(1)==="tracker"){GC_LAST=Date.now();gcSync(false);}},30000);
+const PROTO_URL="https://steliosmed93-svg.github.io/ivf-protocols/", PAT_URL="https://steliosmed93-svg.github.io/astheneis/";
 
 /* ================= ΒΟΗΘΗΤΙΚΑ ================= */
 const $ = s => document.querySelector(s);
@@ -2099,16 +2097,21 @@ function navHTML(h){
   const cur=PROTO_BY_ID[(h||"").replace(/^p-/,"")];
   const grp=(cat,title)=>{const items=PROTOCOLS.filter(p=>p.cat===cat);const open=(cur&&cur.cat===cat)||NAVOPEN[cat]===true;
     return `<details class="navdd" data-dd="${cat}"${open?" open":""}><summary>${title}<span class="pill-n">${items.length}</span></summary>${items.map(p=>L("p-"+p.id,navName(p),1)).join("")}</details>`;};
+  if(APP==="patients") return `<div class="navgrp">Φάκελοι</div>${L("tracker","Ασθενείς")}
+   <div class="navgrp">Πληροφορίες</div><a class="navlink" href="${PROTO_URL}" target="_blank" rel="noopener">Πρωτόκολλα Εξωσωματικής ↗</a>${L("terms","Όροι χρήσης και απόρρητο")}`;
   return `<div class="navgrp">Οδηγός</div>${L("home","Αρχική")}${L("protocols","Όλα τα πρωτόκολλα")}
    ${grp("stim","Διέγερση")}${grp("strategy","Στρατηγικές")}${grp("fet","Κατεψυγμένη μεταφορά")}${grp("special","Ειδικές καταστάσεις")}
    ${L("drugs","Φαρμακολογία")}${L("studies","Νέες μελέτες")}
-   <div class="navgrp">Κλινική</div>${L("tracker","Ασθενείς")}${L("tools","Εργαλεία")}${L("quiz","Quiz")}
+   <div class="navgrp">Κλινική</div>${L("tools","Εργαλεία")}${L("quiz","Quiz")}
    <div class="navgrp">Πληροφορίες</div>${L("author","Σχετικά")}${L("refs","Βιβλιογραφία")}${L("about","Μεθοδολογία και επόμενα βήματα")}${L("terms","Όροι χρήσης και απόρρητο")}`;
 }
 const NAVN={"antagonist":"Ανταγωνιστής GnRH","long-agonist":"Μακρύς αγωνιστής","flare":"Βραχύ (flare)","microdose-flare":"Microdose flare","long-depot":"Μακρύς με depot","agonist-stop":"«Stop» αγωνιστή","antagonist-pretreat":"Ανταγωνιστής με προετοιμασία","dual-trigger":"Dual / double trigger","ultra-long":"Υπερ-μακρύ","ppos":"PPOS","mild":"Ήπια / φυσικός IVF","duostim":"DuoStim","fp-random":"Διατήρηση γονιμότητας","ivm":"IVM","poseidon":"Χαμηλές απαντήτριες","ohss":"Υψηλές απαντήτριες / OHSS","fet-hrt":"HRT κύκλος","fet-nc":"Φυσικός κύκλος","fet-letrozole":"Λετροζόλη","fet-donor":"Λήπτρια ωαρίων","sp-endo":"Ενδομητρίωση","sp-hydro":"Υδροσάλπιγγα","sp-rif":"Αποτυχία εμφύτευσης (RIF)","sp-male":"Ανδρικός παράγοντας / ICSI","sp-thromb":"Θρομβοφιλία / ηπαρίνη"};
 function navName(p){return NAVN[p.id]||p.name;}
 function route(){
-  const h=(location.hash||"#home").slice(1);
+  const h=(location.hash||(APP==="patients"?"#tracker":"#home")).slice(1);
+  const isPat=h==="tracker"||h==="preg"||h.startsWith("k-")||h.startsWith("gy-");
+  if(APP==="protocols"&&isPat){location.replace(PAT_URL+"#"+h);return;}
+  if(APP==="patients"&&!isPat&&h!=="terms"){if(h.startsWith("p-")||["protocols","drugs","studies","tools","quiz","refs","about","author"].includes(h)){window.open(PROTO_URL+"#"+h,"_blank","noopener");}location.replace("#tracker");return;}
   $("#navlinks").innerHTML=navHTML(h);
   document.querySelectorAll("details.navdd").forEach(d=>d.addEventListener("toggle",()=>{NAVOPEN[d.dataset.dd]=d.open;}));
   $("#side").classList.remove("open");{const sc=$("#scrim");if(sc)sc.classList.remove("on");}document.body.style.overflow="";document.body.classList.toggle("athome",h==="home");
@@ -2139,7 +2142,7 @@ function pageHome(){
    <a class="card" href="#protocols"><h3>Πρωτόκολλα</h3><p class="muted small">${PROTOCOLS.length} πρωτόκολλα και στρατηγικές διέγερσης και κατεψυγμένης μεταφοράς, με πίνακα φαρμάκων, χρονοδιάγραμμα και τεκμηρίωση.</p></a>
    <a class="card" href="#drugs"><h3>Φαρμακολογία</h3><p class="muted small">${DRUGS.length} κάρτες φαρμάκων: μηχανισμός, φαρμακοκινητική, δόσεις, σκευάσματα.</p></a>
    <a class="card" href="#studies"><h3>Νέες μελέτες</h3><p class="muted small">${STUDIES.length} μελέτες με PICO, ευρήματα, αντίκτυπο και κριτική.</p></a>
-   <a class="card" href="#tracker"><h3>Ασθενείς</h3><p class="muted small">Ενιαίος φάκελος ασθενών με επιλογή τύπου καρτέλας: εξωσωματική (κύκλοι, ωοθυλάκια, ορμόνες, ειδοποιήσεις για trigger και OHSS), μαιευτικό και γυναικολογικό. Κρυπτογράφηση στη συσκευή.</p></a>
+   ${APP==="patients"?"":""}<a class="card" href="#tracker" style="${APP==="protocols"?"display:none":""}"><h3>Ασθενείς</h3><p class="muted small">Ενιαίος φάκελος ασθενών με επιλογή τύπου καρτέλας: εξωσωματική (κύκλοι, ωοθυλάκια, ορμόνες, ειδοποιήσεις για trigger και OHSS), μαιευτικό και γυναικολογικό. Κρυπτογράφηση στη συσκευή.</p></a>
       <a class="card" href="#tools"><h3>Εργαλεία</h3><p class="muted small">Αρχική δόση FSH, FORT/FOI, ημερομηνίες μεταφοράς και μετατροπή μονάδων.</p></a>
    <a class="card" href="#quiz"><h3>Quiz</h3><p class="muted small">${QUIZ.length} ερωτήσεις με εξηγήσεις, ανά πρωτόκολλο.</p></a>
   </div>
@@ -2240,10 +2243,10 @@ function pageRefs(){
 function pageAbout(){
   return `<h1>Μεθοδολογία και επόμενα βήματα</h1>
   <h2>Πώς γράφτηκε το περιεχόμενο</h2><p>Βάση είναι οι κατευθυντήριες οδηγίες ESHRE για τη διέγερση ωοθηκών ${cite("{{eshre19;eshre25}}")}, ανασκοπήσεις Cochrane και RCT ή μετα-αναλύσεις που αναζητήθηκαν στο PubMed. Όπου η τεκμηρίωση είναι αδύναμη, αναφέρεται. Οι δόσεις δίνονται ως εύρη που χρησιμοποιούνται στην κλινική πράξη και στις μελέτες.</p>
-  <h2>Φάκελοι ασθενών, ασφάλεια και GDPR</h2>
+  ${APP==="patients"?`  <h2>Φάκελοι ασθενών, ασφάλεια και GDPR</h2>
   <p><b>Χωρίς σύνδεση:</b> οι φάκελοι αποθηκεύονται μόνο στον browser της συσκευής (localStorage).</p>
   <p><b>Με σύνδεση Google:</b> κάθε φάκελος κρυπτογραφείται στη συσκευή σου με AES-GCM 256 bit. Το κλειδί παράγεται από το προσωπικό σου συνθηματικό (PBKDF2-SHA256, 310.000 επαναλήψεις) και δεν φεύγει ποτέ από τη συσκευή. Στο Firebase (Firestore, Φρανκφούρτη, ΕΕ) αποθηκεύεται μόνο το κρυπτογραφημένο περιεχόμενο. Οι κανόνες ασφαλείας επιτρέπουν σε κάθε λογαριασμό πρόσβαση μόνο στους δικούς του φακέλους. Αν χαθεί το συνθηματικό, τα δεδομένα δεν ανακτώνται.</p>
-  <p>Κάθε γιατρός παραμένει υπεύθυνος επεξεργασίας για τα δεδομένα των ασθενών του. Χρησιμοποίησε κωδικό αντί για ονοματεπώνυμο και ενημέρωσε τις ασθενείς σύμφωνα με την πολιτική της δομής σου.</p>
+  <p>Κάθε γιατρός παραμένει υπεύθυνος επεξεργασίας για τα δεδομένα των ασθενών του. Χρησιμοποίησε κωδικό αντί για ονοματεπώνυμο και ενημέρωσε τις ασθενείς σύμφωνα με την πολιτική της δομής σου.</p>`:""}
   <h2>Οδικός χάρτης</h2><ol><li><b>Φάση 1 (ολοκληρώθηκε):</b> ανταγωνιστής, μακρύς αγωνιστής, PPOS, HRT-FET, φαρμακολογία, φάκελοι ασθενών.</li><li><b>Φάση 2 (ολοκληρώθηκε):</b> flare, υπερ-μακρύ, ήπια διέγερση, DuoStim, διατήρηση γονιμότητας, IVM, στρατηγικές POSEIDON και OHSS, FET σε φυσικό κύκλο και με λετροζόλη, νέα φάρμακα, αποτελέσματα κύκλου.</li><li><b>Φάση 3 (ολοκληρώθηκε):</b> 30 μελέτες με αντίκτυπο, μαζί με εργαστήριο, PGT-A και add-ons.</li><li><b>Φάση 4 (ολοκληρώθηκε):</b> εργαλεία (αρχική δόση FSH, FORT/FOI, ημερομηνίες μεταφοράς, μονάδες), quiz, λήπτριες ωαρίων, όροι χρήσης.</li></ol>`;
 }
 
@@ -3297,8 +3300,7 @@ function gyBind(id){
 }
 /* ================= ΕΚΚΙΝΗΣΗ ================= */
 loadLocal();
-renderAcct();
-initFirebase();
+if(APP==="patients"){renderAcct();initFirebase();}
 $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDlg();});
 function setNav(o){$("#side").classList.toggle("open",o);$("#scrim").classList.toggle("on",o);document.body.style.overflow=o?"hidden":"";if(o&&typeof gisMount==="function")setTimeout(gisMount,250);}
@@ -3312,7 +3314,7 @@ $("#backBtn").onclick=goBack;$("#backDesk").onclick=goBack;
 window.addEventListener("hashchange",route);
 route();
 /* έλεγχος νέας έκδοσης */
-const BUILD="1795872778";
+const BUILD="1795876500";
 async function checkUpdate(){try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const h=await r.text();const m=h.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD&&!$("#updBar")){const d=document.createElement("div");d.id="updBar";d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--accent);color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px";d.innerHTML='Υπάρχει νέα έκδοση <button class="btn sm" onclick="location.reload()">Ανανέωση</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
 </script>
