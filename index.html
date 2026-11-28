@@ -158,7 +158,34 @@ abbr[title]{text-decoration:underline dotted;text-underline-offset:2px;cursor:he
 .abbrbox dl div{display:flex;gap:8px;font-size:13.5px;padding:3px 0;border-bottom:1px dashed var(--line)}
 .abbrbox dt{font-weight:700;min-width:62px;color:var(--accent)}.abbrbox dd{margin:0;color:var(--ink-2)}
 .abbr-en{display:block;font-size:12px;color:var(--ink-3)}
-@media print{.abbrbox{display:block}}
+@media print{
+ @page{size:A4;margin:12mm}
+ html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important}
+ body{font-size:10.5pt;line-height:1.45}
+ .topbar,nav.side,.side,.scrim,.backrow,#backDesk,#backBtn,#menuBtn,#updBar,#abbrTip,.dialog-bg,.phlb,.noprint,
+ .gcbar,.nvq,.nvform,.exadd,.exnote,[data-exnote],.exact,.exx,.phbtns,.phdel,.cardbar .cb[data-cbadd],select[data-cbadd],
+ button.btn,a.btn,.langsw,.navclose{display:none!important}
+ .app{display:block!important;min-height:0!important}
+ main{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
+ *,*::before,*::after{box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+ .card,.callout,details,.exitem,.phit,.nvrow,figure,svg,tr,img{break-inside:avoid}
+ h1,h2,h3,h4{break-after:avoid}
+ details>*{display:block}details>summary{list-style:none}
+ [style*="overflow"],.tablewrap,.twrap,.scroll,div{overflow:visible!important}
+ table{width:100%!important;table-layout:auto!important;border-collapse:collapse;font-size:8.5pt}
+ th,td{word-break:normal;overflow-wrap:break-word;hyphens:auto;padding:3px 4px!important;vertical-align:top}
+ .tblwrap table:has(th:nth-child(5):last-child) th:nth-child(1){width:14%}.tblwrap table:has(th:nth-child(5):last-child) th:nth-child(2){width:17%}.tblwrap table:has(th:nth-child(5):last-child) th:nth-child(3){width:19%}.tblwrap table:has(th:nth-child(5):last-child) th:nth-child(4){width:27%}.tblwrap table:has(th:nth-child(5):last-child) th:nth-child(5){width:23%}
+ .timeline svg{min-width:0!important}.tblwrap{border:0!important}.tblwrap table:has(th:nth-child(5):last-child){table-layout:fixed!important}th,td,td *{min-width:0!important;white-space:normal!important}
+ input,textarea,select{border:0!important;border-bottom:1px solid #bbb!important;background:transparent!important;color:#000!important;font:inherit!important;padding:1px 0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;resize:none!important}
+ input[type=date]::-webkit-calendar-picker-indicator{display:none}
+ abbr[title]{text-decoration:none}
+ a{color:#000!important;text-decoration:none!important}
+ .chip{border:1px solid #999!important;background:#fff!important;color:#000!important}
+ .mechsvg,.tl svg,svg{max-width:100%!important;height:auto}
+ .phgrid{grid-template-columns:repeat(3,1fr)!important}.phthumb{aspect-ratio:auto!important;background:#fff!important}.phthumb img{object-fit:contain!important;max-height:60mm}
+ .abbrbox{display:block!important;border:1px solid #ccc}.abbrbox>*{display:block}
+}
+
 .exadd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}.exadd .f{flex:1 1 140px;min-width:0;margin:0}.exadd .f input{width:100%;box-sizing:border-box}.exadd .exn{flex:2 1 220px}.exadd .btn{flex:0 0 auto}
 .exadd.rep{margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:8px}
 .exnote{margin-top:10px;padding:12px;border:1px dashed var(--warn);border-radius:8px;background:var(--warn-soft);display:flex;flex-direction:column;gap:8px}.exnote textarea{width:100%;box-sizing:border-box;font:inherit}
@@ -1558,7 +1585,7 @@ function mechSVG(id){
 function mechHTML(d){
   const m=(typeof MECH!=="undefined")&&MECH[d.id]; if(!m) return `<p><b>${esc(MFL.title)}:</b> ${esc(d.mech)}</p>`;
   return `<div class="mech"><h4>${esc(MFL.title)}</h4><figure>${mechSVG(d.id)}<figcaption>${esc(MFL.legend)}</figcaption></figure>
-   ${m.steps.length?`<ol class="msteps">${m.steps.map(t=>`<li>${cite(esc(t))}</li>`).join("")}</ol>`:""}</div>`;
+   ${!m.steps.length&&document.documentElement.lang==="en"?`<p class="small muted">Step-by-step explanation with references: <a href="../#drugs" lang="el">Greek version</a>.</p>`:""}${m.steps.length?`<ol class="msteps">${m.steps.map(t=>`<li>${cite(esc(t))}</li>`).join("")}</ol>`:""}</div>`;
 }
 
 Object.assign(REFS,{
@@ -2195,7 +2222,7 @@ function timelineSVG(tl){
   return s;
 }
 function pageProtocol(p){
-  return `<p class="small muted"><a href="#protocols">Πρωτόκολλα</a> / ${esc(p.name)}</p>
+  return `<p class="small muted"><a href="#protocols">Πρωτόκολλα</a> / ${esc(p.name)} <button class="btn sm" style="float:right" onclick="window.print()">🖨 Εκτύπωση</button></p>
   <h1>${esc(p.name)}</h1><div>${p.tags.map(t=>`<span class="chip acc">${esc(t)}</span>`).join("")}</div>
   <p class="lede" style="margin-top:10px">${esc(p.summary)}</p>
   ${p.snapshot?`<div class="kpis">
@@ -3315,9 +3342,11 @@ $("#backBtn").onclick=goBack;$("#backDesk").onclick=goBack;
 window.addEventListener("hashchange",route);
 route();
 /* έλεγχος νέας έκδοσης */
-const BUILD="1795877903";
+const BUILD="1795899407";
 async function checkUpdate(){try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const h=await r.text();const m=h.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD&&!$("#updBar")){const d=document.createElement("div");d.id="updBar";d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--accent);color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px";d.innerHTML='Υπάρχει νέα έκδοση <button class="btn sm" onclick="location.reload()">Ανανέωση</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
+(function(){let opened=[];window.addEventListener("beforeprint",()=>{opened=[...document.querySelectorAll("#view details:not([open])")];opened.forEach(d=>d.open=true);});
+window.addEventListener("afterprint",()=>{opened.forEach(d=>d.open=false);opened=[];});})();
 </script>
 </body>
 </html>
