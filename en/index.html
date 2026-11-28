@@ -1330,7 +1330,7 @@ function mechSVG(id){
 function mechHTML(d){
   const m=(typeof MECH!=="undefined")&&MECH[d.id]; if(!m) return `<p><b>${esc(MFL.title)}:</b> ${esc(d.mech)}</p>`;
   return `<div class="mech"><h4>${esc(MFL.title)}</h4><figure>${mechSVG(d.id)}<figcaption>${esc(MFL.legend)}</figcaption></figure>
-   ${m.steps.length?`<ol class="msteps">${m.steps.map(t=>`<li>${cite(esc(t))}</li>`).join("")}</ol>`:""}</div>`;
+   ${!m.steps.length&&document.documentElement.lang==="en"?`<p class="small muted">Step-by-step explanation with references: <a href="../#drugs" lang="el">Greek version</a>.</p>`:""}${m.steps.length?`<ol class="msteps">${m.steps.map(t=>`<li>${cite(esc(t))}</li>`).join("")}</ol>`:""}</div>`;
 }
 
 Object.assign(REFS,{
@@ -3539,7 +3539,7 @@ $("#backBtn").onclick=goBack;$("#backDesk").onclick=goBack;
 window.addEventListener("hashchange",route);
 route();
 /* update check */
-const BUILD="1795881408";
+const BUILD="1795882065";
 async function checkUpdate(){try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const h=await r.text();const m=h.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD&&!$("#updBar")){const d=document.createElement("div");d.id="updBar";d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--accent);color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px";d.innerHTML='A new version is available <button class="btn sm" onclick="location.reload()">Refresh</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
 </script>
