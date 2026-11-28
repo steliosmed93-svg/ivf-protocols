@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IVF Protocols</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22%CE%9B%CE%BF%CE%B3%CF%8C%CF%84%CF%85%CF%80%CE%BF%20%CE%A0%CF%81%CF%89%CF%84%CF%8C%CE%BA%CE%BF%CE%BB%CE%BB%CE%B1%20%CE%95%CE%BE%CF%89%CF%83%CF%89%CE%BC%CE%B1%CF%84%CE%B9%CE%BA%CE%AE%CF%82%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%237a2e5c%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222.5%22%20fill%3D%22none%22%20stroke%3D%22%23f4c9df%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.1%205.2%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M32%209.5%20A22.5%2022.5%200%200%201%2054.5%2032%22%20fill%3D%22none%22%20stroke%3D%22%237fd3d9%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2216%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.4%22/%3E%3Ccircle%20cx%3D%2231%22%20cy%3D%2233%22%20r%3D%2210.2%22%20fill%3D%22%23f4c9df%22/%3E%3Ccircle%20cx%3D%2228.4%22%20cy%3D%2230.6%22%20r%3D%223.1%22%20fill%3D%22%237a2e5c%22%20opacity%3D%22.5%22/%3E%3Ccircle%20cx%3D%2240.4%22%20cy%3D%2223.6%22%20r%3D%221.9%22%20fill%3D%22%237fd3d9%22/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2"><link rel="manifest" href="../manifest.webmanifest?v=2"><meta name="apple-mobile-web-app-title" content="Πρωτόκολλα">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2"><link rel="manifest" href="../manifest.webmanifest?v=2"><meta name="apple-mobile-web-app-title" content="IVF Protocols">
 <meta name="theme-color" content="#7a2e5c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3539,7 +3539,7 @@ $("#backBtn").onclick=goBack;$("#backDesk").onclick=goBack;
 window.addEventListener("hashchange",route);
 route();
 /* update check */
-const BUILD="1795877903";
+const BUILD="1795881408";
 async function checkUpdate(){try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const h=await r.text();const m=h.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD&&!$("#updBar")){const d=document.createElement("div");d.id="updBar";d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--accent);color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px";d.innerHTML='A new version is available <button class="btn sm" onclick="location.reload()">Refresh</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
 </script>
