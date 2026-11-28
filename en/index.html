@@ -227,11 +227,8 @@ details.acc summary{cursor:pointer;padding:11px 0;font-weight:600}
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="dialog-bg" id="dlg"><div class="dialog" role="dialog" aria-modal="true" id="dlgBox"></div></div>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const APP="protocols";
 /* ================= ΒΙΒΛΙΟΓΡΑΦΙΑ (APA 7) ================= */
 const REFS = {
  eshre19:{cite:"The ESHRE Guideline Group on Ovarian Stimulation et al., 2020",
@@ -2728,6 +2725,7 @@ MFL={title:"Mechanism of action",legend:"Schematic. Green arrows: stimulation. R
  hmg:["hMG: LH activity\n(mainly hCG)","hMG: FSH activity"],lh:["LH (r-hLH)","FSH"],hcg:["hCG (trigger)"],cc:["Clomiphene citrate"],letro:["Letrozole"],
  mpa:["MPA"],dyg:["Dydrogesterone"],prog:["Progesterone"],e2:["Oestradiol"],cab:["Cabergoline"],met:["Metformin"],adj:["Testosterone / DHEA","Growth hormone"]};
  Object.keys(MECH).forEach(k=>{MECH[k].d=D[k]||MECH[k].d;MECH[k].steps=[];});})();
+const PROTO_URL="https://steliosmed93-svg.github.io/ivf-protocols/", PAT_URL="https://steliosmed93-svg.github.io/astheneis/";
 
 /* ================= HELPERS ================= */
 const $ = s => document.querySelector(s);
@@ -2749,16 +2747,21 @@ function navHTML(h){
   const cur=PROTO_BY_ID[(h||"").replace(/^p-/,"")];
   const grp=(cat,title)=>{const items=PROTOCOLS.filter(p=>p.cat===cat);const open=(cur&&cur.cat===cat)||NAVOPEN[cat]===true;
     return `<details class="navdd" data-dd="${cat}"${open?" open":""}><summary>${title}<span class="pill-n">${items.length}</span></summary>${items.map(p=>L("p-"+p.id,navName(p),1)).join("")}</details>`;};
+  if(APP==="patients") return `<div class="navgrp">Files</div>${L("tracker","Patients")}
+   <div class="navgrp">Information</div><a class="navlink" href="${PROTO_URL}" target="_blank" rel="noopener">IVF Protocols ↗</a>${L("terms","Terms and privacy")}`;
   return `<div class="navgrp">Guide</div>${L("home","Home")}${L("protocols","All protocols")}
    ${grp("stim","Stimulation")}${grp("strategy","Strategies")}${grp("fet","Frozen transfer")}${grp("special","Special situations")}
    ${L("drugs","Pharmacology")}${L("studies","New studies")}
-   <div class="navgrp">Clinic</div>${L("tracker","Patients")}${L("tools","Tools")}${L("quiz","Quiz")}
+   <div class="navgrp">Clinic</div>${L("tools","Tools")}${L("quiz","Quiz")}
    <div class="navgrp">Information</div>${L("author","About")}${L("refs","References")}${L("about","Methodology and roadmap")}${L("terms","Terms and privacy")}`;
 }
 const NAVN={"antagonist":"GnRH antagonist","long-agonist":"Long agonist","flare":"Short (flare)","microdose-flare":"Microdose flare","long-depot":"Long with depot","agonist-stop":"«Stop» agonist","antagonist-pretreat":"Antagonist with pretreatment","dual-trigger":"Dual / double trigger","ultra-long":"Ultra-long","ppos":"PPOS","mild":"Mild / natural IVF","duostim":"DuoStim","fp-random":"Fertility preservation","ivm":"IVM","poseidon":"Low responders","ohss":"High responders / OHSS","fet-hrt":"HRT cycle","fet-nc":"Natural cycle","fet-letrozole":"Letrozole","fet-donor":"Oocyte recipient","sp-endo":"Endometriosis","sp-hydro":"Hydrosalpinx","sp-rif":"Implantation failure (RIF)","sp-male":"Male factor / ICSI","sp-thromb":"Thrombophilia / heparin"};
 function navName(p){return NAVN[p.id]||p.name;}
 function route(){
-  const h=(location.hash||"#home").slice(1);
+  const h=(location.hash||(APP==="patients"?"#tracker":"#home")).slice(1);
+  const isPat=h==="tracker"||h==="preg"||h.startsWith("k-")||h.startsWith("gy-");
+  if(APP==="protocols"&&isPat){location.replace(PAT_URL+"#"+h);return;}
+  if(APP==="patients"&&!isPat&&h!=="terms"){if(h.startsWith("p-")||["protocols","drugs","studies","tools","quiz","refs","about","author"].includes(h)){window.open(PROTO_URL+"#"+h,"_blank","noopener");}location.replace("#tracker");return;}
   $("#navlinks").innerHTML=navHTML(h);
   document.querySelectorAll("details.navdd").forEach(d=>d.addEventListener("toggle",()=>{NAVOPEN[d.dataset.dd]=d.open;}));
   $("#side").classList.remove("open");{const sc=$("#scrim");if(sc)sc.classList.remove("on");}document.body.style.overflow="";document.body.classList.toggle("athome",h==="home");
@@ -2789,7 +2792,7 @@ function pageHome(){
    <a class="card" href="#protocols"><h3>Protocols</h3><p class="muted small">${PROTOCOLS.length} stimulation and frozen transfer protocols and strategies, with drug tables, timelines and evidence.</p></a>
    <a class="card" href="#drugs"><h3>Pharmacology</h3><p class="muted small">${DRUGS.length} drug cards: mechanism, pharmacokinetics, doses, brands.</p></a>
    <a class="card" href="#studies"><h3>New studies</h3><p class="muted small">${STUDIES.length} studies with PICO, findings, impact and appraisal.</p></a>
-   <a class="card" href="#tracker"><h3>Patients</h3><p class="muted small">Patient folders with cycles, follicles per ovary, hormones and alerts for trigger and OHSS. Encrypted on the device.</p></a>
+   ${APP==="patients"?"":""}<a class="card" href="#tracker" style="${APP==="protocols"?"display:none":""}"><h3>Patients</h3><p class="muted small">Patient folders with cycles, follicles per ovary, hormones and alerts for trigger and OHSS. Encrypted on the device.</p></a>
       <a class="card" href="#tools"><h3>Tools</h3><p class="muted small">FSH starting dose, FORT/FOI, transfer dates and unit conversion.</p></a>
    <a class="card" href="#quiz"><h3>Quiz</h3><p class="muted small">${QUIZ.length} questions with explanations, by protocol.</p></a>
   </div>
@@ -2890,10 +2893,10 @@ function pageRefs(){
 function pageAbout(){
   return `<h1>Methodology and roadmap</h1>
   <h2>How the content was written</h2><p>The basis is the ESHRE guidelines on ovarian stimulation ${cite("{{eshre19;eshre25}}")}, Cochrane reviews and RCTs or meta-analyses retrieved from PubMed. Where the evidence is weak, this is stated. Doses are given as ranges used in clinical practice and in trials.</p>
-  <h2>Patient folders, security and GDPR</h2>
+  ${APP==="patients"?`  <h2>Patient folders, security and GDPR</h2>
   <p><b>Without sign-in:</b> folders are stored only in the device's browser (localStorage).</p>
   <p><b>With Google sign-in:</b> each folder is encrypted on your device with AES-GCM 256-bit. The key is derived from your personal passphrase (PBKDF2-SHA256, 310,000 iterations) and never leaves the device. Only the encrypted content is stored in Firebase (Firestore, Frankfurt, EU). Security rules allow each account to access only its own folders. If the passphrase is lost, the data cannot be recovered.</p>
-  <p>Each doctor remains the data controller for their patients' data. Use a code instead of a full name and inform patients according to your unit's policy.</p>
+  <p>Each doctor remains the data controller for their patients' data. Use a code instead of a full name and inform patients according to your unit's policy.</p>`:""}
   <h2>Roadmap</h2><ol><li><b>Phase 1 (complete):</b> antagonist, long agonist, PPOS, HRT-FET, pharmacology, patient folders.</li><li><b>Phase 2 (complete):</b> flare, ultra-long, mild stimulation, DuoStim, fertility preservation, IVM, POSEIDON and OHSS strategies, natural-cycle and letrozole FET, new drugs, cycle outcomes.</li><li><b>Phase 3 (complete):</b> 30 impactful studies, including laboratory, PGT-A and add-ons.</li><li><b>Phase 4 (complete):</b> tools (FSH starting dose, FORT/FOI, transfer dates, units), quiz, oocyte recipients, terms of use.</li></ol>`;
 }
 
@@ -3521,8 +3524,7 @@ function openDlg(h){$("#dlgBox").innerHTML=h;$("#dlg").classList.add("on");const
 function closeDlg(){$("#dlg").classList.remove("on");}
 /* ================= STARTUP ================= */
 loadLocal();
-renderAcct();
-initFirebase();
+if(APP==="patients"){renderAcct();initFirebase();}
 $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDlg();});
 function setNav(o){$("#side").classList.toggle("open",o);$("#scrim").classList.toggle("on",o);document.body.style.overflow=o?"hidden":"";if(o&&typeof gisMount==="function")setTimeout(gisMount,250);}
@@ -3536,7 +3538,7 @@ $("#backBtn").onclick=goBack;$("#backDesk").onclick=goBack;
 window.addEventListener("hashchange",route);
 route();
 /* update check */
-const BUILD="1795872778";
+const BUILD="1795876500";
 async function checkUpdate(){try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const h=await r.text();const m=h.match(/const BUILD="(\d+)"/);if(m&&m[1]!==BUILD&&!$("#updBar")){const d=document.createElement("div");d.id="updBar";d.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--accent);color:#fff;padding:10px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px";d.innerHTML='A new version is available <button class="btn sm" onclick="location.reload()">Refresh</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,10*60*1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
 </script>
